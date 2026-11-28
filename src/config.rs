@@ -25,15 +25,27 @@ pub const LIMITS_SUMMARY: &str = "mémoire 64 Mio, CPU 50 %, 8 tâches, sans swa
 /// Options SSH : ni redirection d'agent, X11 ou ports, ni commande locale, ni
 /// réutilisation d'une connexion multiplexée existante ; échec si une saisie est requise.
 pub const SSH_OPTIONS: &[&str] = &[
-    "-T", "-a", "-x", "-e", "none",
-    "-o", "BatchMode=yes",
-    "-o", "ClearAllForwardings=yes",
-    "-o", "PermitLocalCommand=no",
-    "-o", "ControlPath=none",
-    "-o", "RemoteCommand=none",
-    "-o", "ConnectTimeout=15",
-    "-o", "ServerAliveInterval=30",
-    "-o", "ServerAliveCountMax=3",
+    "-T",
+    "-a",
+    "-x",
+    "-e",
+    "none",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "RemoteCommand=none",
+    "-o",
+    "ConnectTimeout=15",
+    "-o",
+    "ServerAliveInterval=30",
+    "-o",
+    "ServerAliveCountMax=3",
 ];
 
 /// Mode d'accès au partage.

@@ -31,16 +31,31 @@ const WRITE: &str = concat!(
 // ── Interface libseccomp ──
 
 #[repr(C)]
-struct ArgCmp { arg: c_uint, op: c_uint, a: u64, b: u64 } // struct scmp_arg_cmp
+struct ArgCmp {
+    arg: c_uint,
+    op: c_uint,
+    a: u64,
+    b: u64,
+} // struct scmp_arg_cmp
 
 #[repr(C)]
-pub struct Version { pub major: c_uint, pub minor: c_uint, pub micro: c_uint } // struct scmp_version
+pub struct Version {
+    pub major: c_uint,
+    pub minor: c_uint,
+    pub micro: c_uint,
+} // struct scmp_version
 
 #[link(name = "seccomp")]
 extern "C" {
     fn seccomp_init(def_action: u32) -> *mut c_void;
     fn seccomp_syscall_resolve_name(name: *const c_char) -> c_int;
-    fn seccomp_rule_add_array(ctx: *mut c_void, action: u32, syscall: c_int, arg_cnt: c_uint, args: *const ArgCmp) -> c_int;
+    fn seccomp_rule_add_array(
+        ctx: *mut c_void,
+        action: u32,
+        syscall: c_int,
+        arg_cnt: c_uint,
+        args: *const ArgCmp,
+    ) -> c_int;
     fn seccomp_load(ctx: *mut c_void) -> c_int;
     fn seccomp_release(ctx: *mut c_void);
     fn seccomp_version() -> *const Version;
@@ -48,14 +63,20 @@ extern "C" {
 
 const KILL_PROCESS: u32 = 0x8000_0000;
 const ALLOW: u32 = 0x7fff_0000;
-const fn errno(e: c_int) -> u32 { 0x0005_0000 | e as u32 }
+const fn errno(e: c_int) -> u32 {
+    0x0005_0000 | e as u32
+}
 
 const CMP_EQ: c_uint = 4;
 const CMP_MASKED_EQ: c_uint = 7;
 /// Argument `arg` égal à `value`.
-const fn arg_eq(arg: c_uint, value: u64) -> ArgCmp { ArgCmp { arg, op: CMP_EQ, a: value, b: 0 } }
+const fn arg_eq(arg: c_uint, value: u64) -> ArgCmp {
+    ArgCmp { arg, op: CMP_EQ, a: value, b: 0 }
+}
 /// Argument `arg` tel que `arg & mask == value`.
-const fn arg_masked(arg: c_uint, mask: u64, value: u64) -> ArgCmp { ArgCmp { arg, op: CMP_MASKED_EQ, a: mask, b: value } }
+const fn arg_masked(arg: c_uint, mask: u64, value: u64) -> ArgCmp {
+    ArgCmp { arg, op: CMP_MASKED_EQ, a: mask, b: value }
+}
 
 /// Version de la bibliothèque chargée.
 pub fn version() -> &'static Version {

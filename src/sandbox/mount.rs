@@ -4,7 +4,10 @@
 
 use crate::config::Mode;
 use crate::sys::{c, cstr, cvt, owned_fd, R};
-use libc::{c_uint, MOUNT_ATTR_NODEV as NODEV, MOUNT_ATTR_NOEXEC as NOEXEC, MOUNT_ATTR_NOSUID as NOSUID, MOUNT_ATTR_RDONLY as RDONLY};
+use libc::{
+    c_uint, MOUNT_ATTR_NODEV as NODEV, MOUNT_ATTR_NOEXEC as NOEXEC, MOUNT_ATTR_NOSUID as NOSUID,
+    MOUNT_ATTR_RDONLY as RDONLY,
+};
 use std::{
     mem::size_of,
     os::fd::{AsRawFd, OwnedFd},
@@ -30,7 +33,11 @@ pub fn build_root(root: &Path, share: &Path, stage: &Path, mode: Mode) -> R<()> 
 /// Ouvre un chemin absolu en O_PATH sans suivre aucun lien symbolique (openat2).
 pub fn open_nofollow(path: &Path) -> R<OwnedFd> {
     #[repr(C)]
-    struct OpenHow { flags: u64, mode: u64, resolve: u64 } // struct open_how
+    struct OpenHow {
+        flags: u64,
+        mode: u64,
+        resolve: u64,
+    } // struct open_how
 
     let how = OpenHow {
         flags: (libc::O_PATH | libc::O_CLOEXEC) as u64,
@@ -48,7 +55,12 @@ pub fn open_nofollow(path: &Path) -> R<OwnedFd> {
 /// et la source est résolue une seule fois, sans lien symbolique.
 fn bind_restricted(src: &Path, dst: &Path, attrs: u64) -> R<()> {
     #[repr(C)]
-    struct MountAttr { attr_set: u64, attr_clr: u64, propagation: u64, userns_fd: u64 } // struct mount_attr
+    struct MountAttr {
+        attr_set: u64,
+        attr_clr: u64,
+        propagation: u64,
+        userns_fd: u64,
+    } // struct mount_attr
 
     let source = open_nofollow(src)?;
     let clone = libc::OPEN_TREE_CLONE | libc::OPEN_TREE_CLOEXEC | libc::AT_EMPTY_PATH as c_uint;
@@ -56,12 +68,26 @@ fn bind_restricted(src: &Path, dst: &Path, attrs: u64) -> R<()> {
 
     let attr = MountAttr { attr_set: attrs, attr_clr: 0, propagation: 0, userns_fd: 0 };
     cvt(unsafe {
-        libc::syscall(libc::SYS_mount_setattr, tree.as_raw_fd(), c!(""), libc::AT_EMPTY_PATH as c_uint, &attr, size_of::<MountAttr>())
+        libc::syscall(
+            libc::SYS_mount_setattr,
+            tree.as_raw_fd(),
+            c!(""),
+            libc::AT_EMPTY_PATH as c_uint,
+            &attr,
+            size_of::<MountAttr>(),
+        )
     })?;
 
     let target = cstr(dst)?;
     cvt(unsafe {
-        libc::syscall(libc::SYS_move_mount, tree.as_raw_fd(), c!(""), libc::AT_FDCWD, target.as_ptr(), libc::MOVE_MOUNT_F_EMPTY_PATH)
+        libc::syscall(
+            libc::SYS_move_mount,
+            tree.as_raw_fd(),
+            c!(""),
+            libc::AT_FDCWD,
+            target.as_ptr(),
+            libc::MOVE_MOUNT_F_EMPTY_PATH,
+        )
     })
     .map_err(|e| format!("montage sur {} : {e}", dst.display()))?;
     Ok(())

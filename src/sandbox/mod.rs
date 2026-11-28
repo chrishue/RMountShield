@@ -54,8 +54,12 @@ pub fn run(root: &Path, share: &Path, mode: Mode, stage: &Path) -> R<i32> {
     let last_cap: c_ulong = fs::read_to_string("/proc/sys/kernel/cap_last_cap")?.trim().parse()?;
 
     enter_user_namespace(uid, gid)?;
-    let namespaces = libc::CLONE_NEWNS | libc::CLONE_NEWNET | libc::CLONE_NEWIPC
-        | libc::CLONE_NEWUTS | libc::CLONE_NEWPID | libc::CLONE_NEWCGROUP;
+    let namespaces = libc::CLONE_NEWNS
+        | libc::CLONE_NEWNET
+        | libc::CLONE_NEWIPC
+        | libc::CLONE_NEWUTS
+        | libc::CLONE_NEWPID
+        | libc::CLONE_NEWCGROUP;
     cvt(unsafe { libc::unshare(namespaces) })?;
     // Aucun montage ne se propage vers l'hôte.
     cvt(unsafe { libc::mount(null(), c!("/"), null(), libc::MS_REC | libc::MS_PRIVATE, null()) })?;

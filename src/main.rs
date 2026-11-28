@@ -78,9 +78,7 @@ impl<'a> Cli<'a> {
             [_, flag] if flag == "--check" => Cli::Check { destination: None },
             [_, flag, destination] if flag == "--check" => Cli::Check { destination: Some(destination) },
             [_, share, destination] if !is_option(share) => Cli::Mount { share, destination, mode: None },
-            [_, share, destination, mode] if !is_option(share) => {
-                Cli::Mount { share, destination, mode: Some(mode) }
-            }
+            [_, share, destination, mode] if !is_option(share) => Cli::Mount { share, destination, mode: Some(mode) },
             _ => return Err(USAGE.into()),
         })
     }

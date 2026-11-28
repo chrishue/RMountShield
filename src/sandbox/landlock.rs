@@ -46,16 +46,18 @@ pub fn abi() -> io::Result<i64> {
 /// EXECUTE que pour execve et pour le chargeur ouvert par le noyau.
 pub fn apply(mode: Mode) -> R<()> {
     #[repr(C, packed)]
-    struct PathBeneath { allowed_access: u64, parent_fd: i32 } // struct landlock_path_beneath_attr
+    struct PathBeneath {
+        allowed_access: u64,
+        parent_fd: i32,
+    } // struct landlock_path_beneath_attr
 
     let version = abi()?;
     if version < 3 {
         return Err(format!("Landlock ABI {version} ; 3 minimum requis").into());
     }
     // struct landlock_ruleset_attr réduite à son premier champ (handled_access_fs).
-    let ruleset = owned_fd(cvt(unsafe {
-        libc::syscall(libc::SYS_landlock_create_ruleset, &HANDLED, size_of::<u64>(), 0u32)
-    })?);
+    let ruleset =
+        owned_fd(cvt(unsafe { libc::syscall(libc::SYS_landlock_create_ruleset, &HANDLED, size_of::<u64>(), 0u32) })?);
 
     let share = if mode == Mode::Rw { READ | WRITE } else { READ };
     let rules = [
@@ -68,7 +70,9 @@ pub fn apply(mode: Mode) -> R<()> {
     for (path, access) in rules {
         let parent = open_nofollow(Path::new(path))?;
         let rule = PathBeneath { allowed_access: access, parent_fd: parent.as_raw_fd() };
-        cvt(unsafe { libc::syscall(libc::SYS_landlock_add_rule, ruleset.as_raw_fd(), RULE_PATH_BENEATH, &rule, 0u32) })?;
+        cvt(unsafe {
+            libc::syscall(libc::SYS_landlock_add_rule, ruleset.as_raw_fd(), RULE_PATH_BENEATH, &rule, 0u32)
+        })?;
     }
     cvt(unsafe { libc::syscall(libc::SYS_landlock_restrict_self, ruleset.as_raw_fd(), 0u32) })?;
     Ok(())

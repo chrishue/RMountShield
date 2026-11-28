@@ -16,10 +16,13 @@ pub fn drop_all(last_cap: c_ulong) -> R<()> {
     }
 
     // L'UID 0 du namespace ne redonne jamais de capabilities, même après execve.
-    let securebits = libc::SECBIT_NOROOT | libc::SECBIT_NOROOT_LOCKED
-        | libc::SECBIT_NO_SETUID_FIXUP | libc::SECBIT_NO_SETUID_FIXUP_LOCKED
+    let securebits = libc::SECBIT_NOROOT
+        | libc::SECBIT_NOROOT_LOCKED
+        | libc::SECBIT_NO_SETUID_FIXUP
+        | libc::SECBIT_NO_SETUID_FIXUP_LOCKED
         | libc::SECBIT_KEEP_CAPS_LOCKED
-        | libc::SECBIT_NO_CAP_AMBIENT_RAISE | libc::SECBIT_NO_CAP_AMBIENT_RAISE_LOCKED;
+        | libc::SECBIT_NO_CAP_AMBIENT_RAISE
+        | libc::SECBIT_NO_CAP_AMBIENT_RAISE_LOCKED;
     prctl(libc::PR_SET_SECUREBITS, securebits as c_ulong, 0)?;
 
     clear_capability_sets()
@@ -28,9 +31,16 @@ pub fn drop_all(last_cap: c_ulong) -> R<()> {
 /// capset(2) avec trois ensembles vides (format _LINUX_CAPABILITY_VERSION_3).
 fn clear_capability_sets() -> R<()> {
     #[repr(C)]
-    struct CapHeader { version: u32, pid: c_int }
+    struct CapHeader {
+        version: u32,
+        pid: c_int,
+    }
     #[repr(C)]
-    struct CapData { effective: u32, permitted: u32, inheritable: u32 }
+    struct CapData {
+        effective: u32,
+        permitted: u32,
+        inheritable: u32,
+    }
 
     const LINUX_CAPABILITY_VERSION_3: u32 = 0x2008_0522;
     let header = CapHeader { version: LINUX_CAPABILITY_VERSION_3, pid: 0 };

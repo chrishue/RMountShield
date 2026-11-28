@@ -32,7 +32,10 @@ pub fn run(destination: Option<&OsStr>) -> R<i32> {
     report.check("client ssh", ssh_client());
     report.check("portée systemd --user et limites", systemd_scope());
     let temp = TempDir::new()?;
-    report.check("sftp-server et bibliothèques", rootfs::prepare(&temp.path().join("rootfs")).map(|()| SFTP_SERVER.to_owned()));
+    report.check(
+        "sftp-server et bibliothèques",
+        rootfs::prepare(&temp.path().join("rootfs")).map(|()| SFTP_SERVER.to_owned()),
+    );
     if report.failures == 0 {
         report.check("sandbox complète", sandbox_handshake(temp.path()));
     } else {
@@ -218,11 +221,14 @@ fn remote(report: &mut Report, destination: &OsStr) -> R<()> {
     let value = |key: &str| values.get(key).map(String::as_str);
 
     let connected = status.success() && value("sshfs").is_some();
-    report.check(&format!("connexion SSH par clé vers {host}"), if connected {
-        Ok(String::new())
-    } else {
-        Err(format!("échec ({status}) : tester « ssh {host} true », la clé et known_hosts").into())
-    });
+    report.check(
+        &format!("connexion SSH par clé vers {host}"),
+        if connected {
+            Ok(String::new())
+        } else {
+            Err(format!("échec ({status}) : tester « ssh {host} true », la clé et known_hosts").into())
+        },
+    );
     if !connected {
         return Ok(());
     }
@@ -232,9 +238,17 @@ fn remote(report: &mut Report, destination: &OsStr) -> R<()> {
     let checks = [
         ("sshfs", "sshfs installé".to_owned(), "installer le paquet sshfs".to_owned()),
         ("fusermount", "fusermount3 installé".to_owned(), "installer le paquet fuse3".to_owned()),
-        ("fuse", "/dev/fuse utilisable".to_owned(), "charger le module fuse (modprobe fuse) et vérifier les droits de /dev/fuse".to_owned()),
+        (
+            "fuse",
+            "/dev/fuse utilisable".to_owned(),
+            "charger le module fuse (modprobe fuse) et vérifier les droits de /dev/fuse".to_owned(),
+        ),
         ("dir", format!("point de montage {path}"), format!("absent : mkdir -p {quoted}")),
-        ("write", "point de montage accessible en écriture".to_owned(), "le dossier doit appartenir à l'utilisateur SSH".to_owned()),
+        (
+            "write",
+            "point de montage accessible en écriture".to_owned(),
+            "le dossier doit appartenir à l'utilisateur SSH".to_owned(),
+        ),
         ("free", "point de montage libre".to_owned(), format!("déjà monté : fusermount3 -u {quoted}")),
     ];
     for (key, label, fix) in checks {

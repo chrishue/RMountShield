@@ -29,7 +29,7 @@ extern "C" fn on_stop(signal: c_int) {
 /// SIGINT, SIGTERM et SIGHUP demandent un arrêt propre au lieu de tuer le lanceur.
 pub fn stop_on_signals() {
     for signal in [libc::SIGINT, libc::SIGTERM, libc::SIGHUP] {
-        unsafe { libc::signal(signal, on_stop as libc::sighandler_t) };
+        unsafe { libc::signal(signal, on_stop as *const () as libc::sighandler_t) };
     }
 }
 

@@ -53,7 +53,9 @@ pub fn run(share: &OsStr, destination: &OsStr, mode: Option<&OsStr>) -> R<i32> {
 
     eprintln!(
         "RMountShield: montage demandé sur {}:{} ({}). Démonter sur le VPS pour terminer.",
-        request.host, request.path, request.mode.as_str()
+        request.host,
+        request.path,
+        request.mode.as_str()
     );
     wait_for_end(&mut ssh, &mut sandbox)
     // Au retour : sandbox, ssh puis temp sont détruits, dans cet ordre.

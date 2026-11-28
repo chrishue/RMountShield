@@ -3,6 +3,12 @@ name = "rmountshield"
 version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
+rust-version = "1.75"
+description = "Monte un dossier local sur un VPS via SSHFS, servi par un sftp-server confiné (namespaces, Landlock, seccomp)"
+repository = "https://github.com/chrishue/RMountShield"
+readme = "README.md"
+keywords = ["sftp", "sshfs", "sandbox", "landlock", "seccomp"]
+categories = ["command-line-utilities", "filesystem"]
 [dependencies]
 libc = "0.2"
 [profile.release]
