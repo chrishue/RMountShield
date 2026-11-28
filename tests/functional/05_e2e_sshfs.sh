@@ -44,6 +44,7 @@ Host rms-e2e
     Port $port
     IdentityFile $sshd_dir/client_key
     IdentitiesOnly yes
+    HostKeyAlias rms-e2e
     UserKnownHostsFile $sshd_dir/known_hosts
     StrictHostKeyChecking yes
 # rms-e2e fin
@@ -60,7 +61,8 @@ share=$(make_share e2e)
 mkdir "$WORK/mnt"
 destination="$(id -un)@rms-e2e:$WORK/mnt"
 
-"$RMS_BIN" --check "$destination" > "$WORK/check.out" 2>&1 || fail "--check distant : $(cat "$WORK/check.out")"
+"$RMS_BIN" --check "$destination" > "$WORK/check.out" 2>&1 \
+    || fail "--check distant : $(cat "$WORK/check.out") ; sshd : $(tail -n 5 "$sshd_dir/sshd.log")"
 pass "--check local et distant prêt"
 
 "$RMS_BIN" "$share" "$destination" rw 2> "$WORK/rms.err" &
@@ -70,7 +72,7 @@ for _ in $(seq 100); do
     kill -0 "$rms" 2> /dev/null || fail "RMountShield arrêté : $(cat "$WORK/rms.err")"
     sleep 0.2
 done
-mountpoint -q "$WORK/mnt" || fail "montage absent : $(cat "$WORK/rms.err")"
+mountpoint -q "$WORK/mnt" || fail "montage absent : $(cat "$WORK/rms.err") ; sshd : $(tail -n 5 "$sshd_dir/sshd.log")"
 pass "montage sshfs actif"
 
 [[ $(cat "$WORK/mnt/a.txt") == bonjour ]] || fail "lecture via le montage"

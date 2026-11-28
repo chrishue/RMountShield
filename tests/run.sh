@@ -15,8 +15,12 @@ failed=0 total=0
 for suite in "${suites[@]}"; do
     for test in "$suite"/*.sh; do
         total=$((total + 1))
+        [[ ${GITHUB_ACTIONS:-} == true ]] && printf '::group::%s\n' "$test"
         printf '▶ %s\n' "$test"
-        if ! bash "$test"; then
+        status=0
+        bash "$test" || status=$?
+        [[ ${GITHUB_ACTIONS:-} == true ]] && printf '::endgroup::\n'
+        if ((status != 0)); then
             failed=$((failed + 1))
             printf '✗ %s\n' "$test"
         fi
