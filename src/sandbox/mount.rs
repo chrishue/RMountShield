@@ -104,3 +104,24 @@ fn enter_root(stage: &Path) -> R<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::launcher::process::TempDir;
+    use std::os::unix::fs::symlink;
+
+    #[test]
+    fn open_nofollow_refuse_tout_lien_symbolique() {
+        let dir = TempDir::new().unwrap();
+        let real = dir.path().join("reel");
+        std::fs::create_dir(&real).unwrap();
+        symlink(&real, dir.path().join("lien")).unwrap();
+        symlink("/etc", real.join("etc")).unwrap();
+
+        assert!(open_nofollow(&real).is_ok());
+        assert!(open_nofollow(&dir.path().join("lien")).is_err(), "lien en dernier composant");
+        assert!(open_nofollow(&dir.path().join("lien/x")).is_err(), "lien en composant intermédiaire");
+        assert!(open_nofollow(&real.join("etc/passwd")).is_err(), "lien vers l'extérieur");
+    }
+}

@@ -132,6 +132,11 @@ impl Filter {
 
 /// Construit et charge le filtre du mode demandé.
 pub fn apply(mode: Mode) -> R<()> {
+    build(mode)?.load()
+}
+
+/// Construit le filtre sans le charger.
+fn build(mode: Mode) -> R<Filter> {
     let filter = Filter::new()?;
     filter.rule(ALLOW, BASE, &[])?;
     match mode {
@@ -147,7 +152,7 @@ pub fn apply(mode: Mode) -> R<()> {
     filter.rule(errno(libc::EPERM), "socket", &[])?;
     filter.rule(ALLOW, "prctl", &[arg_eq(0, libc::PR_SET_DUMPABLE as u64), arg_eq(1, 0)])?;
     forbid_write_and_execute(&filter)?;
-    filter.load()
+    Ok(filter)
 }
 
 /// Mode `rw` : chmod et création de fichiers autorisés, mais jamais avec les bits
@@ -188,4 +193,34 @@ fn forbid_write_and_execute(filter: &Filter) -> R<()> {
         filter.rule(ALLOW, "mmap mprotect", &[arg_masked(2, wx, prot)])?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn filtre_constructible_dans_les_deux_modes() {
+        // Chaque nom d'appel système doit être connu de libseccomp, et les règles
+        // avec arguments (setuid, W^X, ro) acceptées. Le filtre n'est pas chargé.
+        build(Mode::Ro).unwrap();
+        build(Mode::Rw).unwrap();
+    }
+
+    #[test]
+    fn appels_d_ecriture_absents_de_la_base() {
+        for name in WRITE.split_whitespace() {
+            assert!(!BASE.split_whitespace().any(|base| base == name), "{name} ne doit pas être autorisé en ro");
+        }
+        for forbidden in ["socket", "connect", "ptrace", "clone", "fork", "symlink", "link", "ioctl", "mount"] {
+            assert!(!BASE.split_whitespace().chain(WRITE.split_whitespace()).any(|n| n == forbidden));
+        }
+    }
+
+    #[test]
+    fn version_et_fchmodat2() {
+        let v = version();
+        assert!(v.major >= 2);
+        assert!(knows_fchmodat2(), "libseccomp >= 2.5.5 requise");
+    }
 }

@@ -77,3 +77,25 @@ pub fn apply(mode: Mode) -> R<()> {
     cvt(unsafe { libc::syscall(libc::SYS_landlock_restrict_self, ruleset.as_raw_fd(), 0u32) })?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn droits_controles_couvrent_les_droits_accordes() {
+        for access in [READ, WRITE, EXECUTE, READ_FILE | WRITE_FILE] {
+            assert_eq!(access & HANDLED, access);
+        }
+        // Le partage n'est jamais exécutable, même en rw.
+        assert_eq!((READ | WRITE) & EXECUTE, 0);
+    }
+
+    #[test]
+    fn abi_lisible_ou_absente() {
+        match abi() {
+            Ok(version) => assert!(version >= 1),
+            Err(e) => assert!(matches!(e.raw_os_error(), Some(libc::EOPNOTSUPP | libc::ENOSYS))),
+        }
+    }
+}

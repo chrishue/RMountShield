@@ -84,3 +84,59 @@ pub fn sanitize(bytes: &[u8]) -> String {
 pub fn shell_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', r"'\''"))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::process::Command;
+
+    #[test]
+    fn cvt_traduit_errno() {
+        assert_eq!(cvt(3i32).unwrap(), 3);
+        let error = cvt(unsafe { libc::close(-1) }).unwrap_err();
+        assert_eq!(error.raw_os_error(), Some(libc::EBADF));
+    }
+
+    #[test]
+    fn cstr_refuse_un_nul_interieur() {
+        assert_eq!(cstr("/share").unwrap().as_bytes(), b"/share");
+        assert!(cstr("a\0b").is_err());
+    }
+
+    #[test]
+    fn sanitize_retire_controle_et_bidi() {
+        let hostile = "avant \x1b]0;titre\x07\x1b[31mrouge\u{202E}evil\u{2066} après\r\n".as_bytes();
+        assert_eq!(sanitize(hostile), "avant ]0;titre[31mrougeevil après");
+        assert_eq!(sanitize(b"\xff\xfeok"), "\u{FFFD}\u{FFFD}ok");
+    }
+
+    #[test]
+    fn shell_quote_resiste_aux_injections() {
+        for value in ["simple", "avec espace", "l'apostrophe", "$(id) `id` ; rm -rf ~", "'; echo pwned; '"] {
+            let output =
+                Command::new("sh").arg("-c").arg(format!("printf %s {}", shell_quote(value))).output().unwrap();
+            assert_eq!(String::from_utf8(output.stdout).unwrap(), value);
+        }
+    }
+
+    #[test]
+    fn fork_et_wait_status() {
+        match fork().unwrap() {
+            None => unsafe { libc::_exit(7) },
+            Some(child) => assert_eq!(wait_status(child).unwrap(), 7),
+        }
+        match fork().unwrap() {
+            None => unsafe {
+                libc::raise(libc::SIGKILL);
+                libc::_exit(0)
+            },
+            Some(child) => assert_eq!(wait_status(child).unwrap(), 128 + libc::SIGKILL),
+        }
+    }
+
+    #[test]
+    fn macro_c_termine_par_nul() {
+        let s = unsafe { std::ffi::CStr::from_ptr(c!("/oldroot")) };
+        assert_eq!(s.to_bytes(), b"/oldroot");
+    }
+}

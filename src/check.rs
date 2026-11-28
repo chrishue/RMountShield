@@ -268,8 +268,7 @@ fn remote(report: &mut Report, destination: &OsStr) -> R<()> {
 /// renvoie les paires clé=valeur. La sortie distante est non fiable : lecture
 /// bornée à 16 Kio, et chaque ligne passe par sanitize().
 fn run_remote_script(host: &str, path: &str) -> R<(std::process::ExitStatus, BTreeMap<String, String>)> {
-    let script = format!("p={}\n{REMOTE_SCRIPT}", shell_quote(path));
-    let mut child = ssh_command(host, &format!("sh -c {}", shell_quote(&script)))
+    let mut child = ssh_command(host, &format!("sh -c {}", shell_quote(&remote_script(path))))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -280,12 +279,66 @@ fn run_remote_script(host: &str, path: &str) -> R<(std::process::ExitStatus, BTr
     let status = child.wait()?;
     let _ = relay.join(); // messages ssh affichés avant le rapport
 
-    let values = output
+    Ok((status, parse_key_values(&output)))
+}
+
+/// Script distant complet, avec le point de montage cité pour le shell.
+fn remote_script(path: &str) -> String {
+    format!("p={}\n{REMOTE_SCRIPT}", shell_quote(path))
+}
+
+/// Lignes `clé=valeur` d'une sortie non fiable, filtrées par sanitize().
+fn parse_key_values(output: &[u8]) -> BTreeMap<String, String> {
+    output
         .split(|&b| b == b'\n')
         .filter_map(|line| {
             let line = sanitize(line);
             line.split_once('=').map(|(k, v)| (k.to_owned(), v.trim().to_owned()))
         })
-        .collect();
-    Ok((status, values))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rapport_compte_les_echecs() {
+        let mut report = Report { failures: 0 };
+        report.check("ok", Ok(String::new()));
+        report.check("détail", Ok("x".into()));
+        report.check("échec", Err("corriger".into()));
+        report.info("info", "sans effet");
+        assert_eq!(report.failures, 1);
+    }
+
+    #[test]
+    fn analyse_sortie_distante_hostile() {
+        let output = b"sshfs=ok\n\x1b]0;pirate\x07fuse=ko\nsans-egal\nversion=SSHFS \x1b[31m3.7\r\n";
+        let values = parse_key_values(output);
+        assert_eq!(values.get("sshfs").map(String::as_str), Some("ok"));
+        assert_eq!(values.get("]0;piratefuse").map(String::as_str), Some("ko"));
+        assert_eq!(values.get("version").map(String::as_str), Some("SSHFS [31m3.7"));
+        assert!(!values.contains_key("sans-egal"));
+        assert!(values.values().chain(values.keys()).all(|s| !s.chars().any(char::is_control)));
+    }
+
+    #[test]
+    fn script_distant_execute_localement() {
+        let dir = TempDir::new().unwrap();
+        let mount_point = dir.path().join("point d'montage");
+        fs::create_dir(&mount_point).unwrap();
+        let run = |path: &Path| {
+            let output = Command::new("sh").arg("-c").arg(remote_script(path.to_str().unwrap())).output().unwrap();
+            parse_key_values(&output.stdout)
+        };
+
+        let values = run(&mount_point);
+        for (key, expected) in [("dir", "ok"), ("write", "ok"), ("free", "ok"), ("empty", "ok")] {
+            assert_eq!(values.get(key).map(String::as_str), Some(expected), "clé {key}");
+        }
+        fs::write(mount_point.join("f"), "x").unwrap();
+        assert_eq!(run(&mount_point).get("empty").map(String::as_str), Some("ko"));
+        assert_eq!(run(&dir.path().join("absent")).get("dir").map(String::as_str), Some("ko"));
+    }
 }

@@ -71,3 +71,36 @@ impl Mode {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mode_aller_retour() {
+        for mode in [Mode::Ro, Mode::Rw] {
+            assert!(Mode::parse(OsStr::new(mode.as_str())).unwrap() == mode);
+        }
+        for invalid in ["", "RO", "rwx", "readonly"] {
+            assert!(Mode::parse(OsStr::new(invalid)).is_err());
+        }
+    }
+
+    #[test]
+    fn options_ssh_sans_redirection() {
+        let options = SSH_OPTIONS.join(" ");
+        for expected in
+            ["-a", "-x", "ClearAllForwardings=yes", "ControlPath=none", "BatchMode=yes", "PermitLocalCommand=no"]
+        {
+            assert!(options.contains(expected), "option manquante : {expected}");
+        }
+    }
+
+    #[test]
+    fn limites_coherentes() {
+        assert_eq!(LIMITS.len(), 5);
+        assert!(LIMITS
+            .iter()
+            .all(|(property, file, value)| property.contains('=') && !file.is_empty() && !value.is_empty()));
+    }
+}
