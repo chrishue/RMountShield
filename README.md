@@ -1,5 +1,18 @@
 # RMountShield
 
+[![CI](https://github.com/chrishue/RMountShield/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chrishue/RMountShield/actions/workflows/ci.yml)
+[![Sécurité](https://github.com/chrishue/RMountShield/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/chrishue/RMountShield/actions/workflows/security.yml)
+[![Couverture](https://codecov.io/gh/chrishue/RMountShield/branch/main/graph/badge.svg)](https://codecov.io/gh/chrishue/RMountShield)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/chrishue/RMountShield/badge)](https://scorecard.dev/viewer/?uri=github.com/chrishue/RMountShield)
+[![Release](https://img.shields.io/github/v/release/chrishue/RMountShield?sort=semver)](https://github.com/chrishue/RMountShield/releases)
+[![Image GHCR](https://img.shields.io/badge/ghcr.io-rmountshield-2496ED?logo=docker&logoColor=white)](https://github.com/chrishue/RMountShield/pkgs/container/rmountshield)
+[![Licence](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-blue)](#licence)
+[![REUSE](https://img.shields.io/badge/REUSE-conforme-green)](https://reuse.software)
+[![MSRV](https://img.shields.io/badge/MSRV-1.75-orange?logo=rust)](Cargo.toml)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/fr/v1.0.0/)
+[![semantic-release](https://img.shields.io/badge/semantic--release-conventionalcommits-e10079?logo=semantic-release)](https://github.com/semantic-release/semantic-release)
+[![Dependabot](https://img.shields.io/badge/Dependabot-activé-025E8C?logo=dependabot)](.github/dependabot.yml)
+
 ## L’idée
 
 RMountShield rend **un dossier de ton poste local visible sur un serveur distant** (VPS), comme s’il y était, sans copier les données et sans ouvrir de port sur le poste.
@@ -109,11 +122,41 @@ Le VPS est considéré comme non fiable.
 - Le profil seccomp est une liste candidate qui dépend des versions de Linux, glibc et OpenSSH : toutes les opérations SFTP n’ont pas été validées. Relancer `RMountShield --check` après chaque mise à jour. L’exécution reste autorisée, limitée par Landlock à `sftp-server` et au chargeur dynamique.
 - Pas de quota disque, pas de limite I/O, et pas de garantie de cohérence pour des bases de données actives sur SSHFS.
 
+## Qualité et CI
+
+Le développement se fait sur `develop` ; `main` ne reçoit que des promotions et chaque fusion y publie une version. Détails dans [CONTRIBUTING.md](CONTRIBUTING.md).
+
+| Étape | Outils |
+| --- | --- |
+| Linters | rustfmt, clippy (`-D warnings`), super-linter : shellcheck, markdownlint, yamllint, actionlint, hadolint, ruff, editorconfig |
+| Commits | Conventional Commits : commitlint sur chaque commit, titre de PR vérifié |
+| Licences | REUSE (chaque fichier), cargo-deny (licences, avis RustSec, sources), cohérence des fichiers de licence |
+| Tests | unitaires et CLI avec couverture (cargo-llvm-cov → Codecov), fonctionnels (rw, ro, confinement, `--check`, montage sshfs réel), non-régression des failles corrigées |
+| SAST et sécurité | CodeQL (Rust, Actions), Semgrep, Gitleaks, Trivy, OpenSSF Scorecard ; actions figées par SHA |
+| Dépendances | Dependabot (cargo, Actions, npm, Docker) vers `develop` |
+| Release | semantic-release : version, `CHANGELOG.md`, tag `vX.Y.Z`, release GitHub avec binaire et attestation de provenance |
+| Distribution | image `ghcr.io/chrishue/rmountshield` signée par attestation, SBOM et analyse Trivy |
+
+Récupérer un binaire publié et vérifier sa provenance :
+
+```bash
+# Binaire attaché à la release GitHub
+gh release download --repo chrishue/RMountShield --pattern 'RMountShield*'
+sha256sum -c RMountShield.sha256
+gh attestation verify RMountShield --repo chrishue/RMountShield
+
+# Ou depuis l'image GHCR
+gh attestation verify oci://ghcr.io/chrishue/rmountshield:latest --repo chrishue/RMountShield
+docker create --name rms ghcr.io/chrishue/rmountshield:latest
+docker cp rms:/usr/local/bin/RMountShield . && docker rm rms
+```
+
 ## Documentation
 
 - [Installation détaillée et diagnostic](docs/installation.md)
 - [Fonctionnement : sandbox, flux SFTP, montage SSHFS](docs/fonctionnement.md). Le schéma est modifiable avec [Draw.io](docs/architecture.drawio).
 - [Corrections de sécurité et refactorisation](src.update.md)
+- [Journal des modifications](CHANGELOG.md), [contribuer](CONTRIBUTING.md), [politique de sécurité](SECURITY.md)
 
 ## Licence
 
