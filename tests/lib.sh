@@ -16,7 +16,20 @@ cleanup() {
 }
 trap cleanup EXIT
 
-fail() { printf '  ÉCHEC : %s\n' "$*" >&2; exit 1; }
+# En CI GitHub, l'échec devient aussi une annotation, lisible sans les logs.
+fail() {
+    printf '  ÉCHEC : %s\n' "$*" >&2
+    if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+        local message="$*"
+        message=${message//'%'/'%25'}
+        message=${message//$'\r'/'%0D'}
+        message=${message//$'\n'/'%0A'}
+        local script
+        script=$(realpath -- "$0")
+        printf '::error file=%s,title=%s::%s\n' "${script#"$ROOT_DIR"/}" "$(basename -- "$0")" "$message"
+    fi
+    exit 1
+}
 pass() { printf '  ok     %s\n' "$*"; }
 
 # make_share NOM : partage contenant a.txt et sub/ ; affiche son chemin.

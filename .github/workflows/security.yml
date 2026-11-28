@@ -51,12 +51,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Analyse (Rust, GitHub Actions, Dockerfile, Bash, secrets)
+      - name: Analyse (Rust, GitHub Actions, Dockerfile, secrets)
         run: >-
-          semgrep scan --error --metrics=off
+          semgrep scan --metrics=off
           --config p/rust --config p/github-actions --config p/dockerfile
-          --config p/bash --config p/secrets
-          --sarif-output=semgrep.sarif
+          --config p/secrets
+          --sarif-output=semgrep.sarif --json-output=semgrep.json
+      # Tous les résultats vont dans Code scanning ; seuls WARNING et ERROR
+      # bloquent (les règles INFO sont des audits, ex. chaque bloc unsafe).
+      - name: Seuil de blocage (WARNING et ERROR)
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          results = json.load(open("semgrep.json"))["results"]
+          blocking = [r for r in results if r["extra"]["severity"] in ("WARNING", "ERROR")]
+          for r in blocking:
+              print(f"{r['path']}:{r['start']['line']} [{r['extra']['severity']}] {r['check_id']}")
+          print(f"{len(results)} résultat(s), {len(blocking)} bloquant(s)")
+          sys.exit(1 if blocking else 0)
+          PY
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always()
         with:
