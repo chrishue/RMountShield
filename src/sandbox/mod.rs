@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Phase 2 : exécutée par RMountShield --isolated, dans la portée systemd.
 //!
 //! ```text

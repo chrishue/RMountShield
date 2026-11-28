@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Seccomp : liste blanche d'appels système, via libseccomp.
 //!
 //! Tout appel absent tue le processus. Profil candidat pour sftp-server

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Assistants bas niveau : appels système, descripteurs, processus, texte non fiable.
 
 use libc::{c_int, c_ulong};

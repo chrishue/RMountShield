@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Racine minimale de la sandbox, reconstruite à chaque lancement.
 
 use crate::config::{LOADER, SFTP_SERVER};

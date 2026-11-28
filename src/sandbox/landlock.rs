@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Landlock : restriction des chemins accessibles, héritée par execve.
 
 use super::mount::open_nofollow;

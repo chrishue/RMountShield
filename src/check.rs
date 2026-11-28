@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! RMountShield --check [USER@HÔTE:/CHEMIN] : contrôle et affiche l'installation.
 //!
 //! Chaque contrôle renvoie `Ok(détail)` ou `Err(correction à faire)`. Le code de

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! # RMountShield — serveur SFTP local confiné, monté à distance par SSHFS
 //!
 //! Le lanceur, exécuté par un utilisateur Linux non privilégié, relie deux processus :

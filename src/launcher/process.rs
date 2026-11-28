@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Processus enfants, signaux d'arrêt et répertoire temporaire.
 
 use crate::config::{Mode, LIMITS, SSH_OPTIONS};

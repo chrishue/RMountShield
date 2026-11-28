@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Suppression définitive des privilèges obtenus dans le namespace utilisateur.
 
 use crate::sys::{cvt, prctl, R};

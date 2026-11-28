@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Validation des arguments du lanceur.
 
 use crate::config::Mode;

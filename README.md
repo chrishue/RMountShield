@@ -114,3 +114,12 @@ Le VPS est considéré comme non fiable.
 - [Installation détaillée et diagnostic](docs/installation.md)
 - [Fonctionnement : sandbox, flux SFTP, montage SSHFS](docs/fonctionnement.md). Le schéma est modifiable avec [Draw.io](docs/architecture.drawio).
 - [Corrections de sécurité et refactorisation](src.update.md)
+
+## Licence
+
+RMountShield est distribué sous l’une ou l’autre de ces licences, au choix :
+
+- [Apache License, version 2.0](LICENSE-APACHE)
+- [MIT](LICENSE-MIT)
+
+Sauf mention contraire explicite, toute contribution soumise pour inclusion dans RMountShield, au sens de la licence Apache-2.0, est placée sous cette même double licence, sans condition supplémentaire.

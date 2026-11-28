@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
 set -euo pipefail
 umask 077
 root=$(realpath -m -- "${1:?rootfs path}")

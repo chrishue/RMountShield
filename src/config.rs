@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Constantes partagées par le lanceur, la sandbox et les contrôles.
 
 use crate::sys::R;

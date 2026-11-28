@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Racine de la sandbox : montages détachés (open_tree / mount_setattr / move_mount)
 //! puis pivot_root.
 
