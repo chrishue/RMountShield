@@ -1,0 +1,1 @@
+/home/christophe/__LABS__/poc\ firecraker\ -\ openclaw/apps/sftp-sandbox/target/x86_64-unknown-linux-gnu/release/sftp-sandbox: /home/christophe/__LABS__/poc\ firecraker\ -\ openclaw/apps/sftp-sandbox/src/main.rs
