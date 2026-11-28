@@ -1,0 +1,16 @@
+name: Évolution
+description: Proposer une fonctionnalité
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin
+      description: Le problème à résoudre et le contexte d'usage.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Impact sécurité
+      description: Effet attendu sur le confinement ou la surface d'attaque.

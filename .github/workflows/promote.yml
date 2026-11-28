@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Promotion : ouvre (ou met à jour) la PR develop -> main, à fusionner par
+# merge commit pour conserver les commits conventionnels analysés par
+# semantic-release.
+name: Promotion
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: PR develop -> main
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Ouvrir ou mettre à jour la PR
+        env:
+          # Une PR ouverte avec GITHUB_TOKEN ne déclenche pas la CI : RELEASE_TOKEN
+          # (jeton personnel) est utilisé s'il est défini.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+        run: |
+          commits=$(git log --no-merges --format='- %s (%h)' origin/main..origin/develop)
+          if [ -z "$commits" ]; then
+            echo "develop ne contient rien de nouveau par rapport à main."
+            exit 0
+          fi
+          note='Fusionner par **merge commit** : semantic-release publie la version à partir de ces commits.'
+          body=$(printf '## Commits promus\n\n%s\n\n%s\n' "$commits" "$note")
+          number=$(gh pr list --base main --head develop --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body "$body"
+            echo "PR #$number mise à jour."
+          else
+            gh pr create --base main --head develop \
+              --title "chore(release): promotion de develop vers main" --body "$body"
+          fi

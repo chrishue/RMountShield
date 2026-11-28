@@ -1,0 +1,8 @@
+# Conformité REUSE (https://reuse.software) : licence et copyright de chaque fichier.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Les contributeurs de RMountShield"
+SPDX-License-Identifier = "MIT OR Apache-2.0"

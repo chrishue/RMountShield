@@ -1,0 +1,7 @@
+# Configuration ruff (super-linter)
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "S"]
+ignore = ["S603", "S101"] # sous-processus contrôlés et assert dans les tests

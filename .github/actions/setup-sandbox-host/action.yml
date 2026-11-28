@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+name: Préparer un hôte pour la sandbox
+description: >-
+  Installe les dépendances (libseccomp, sftp-server, sshd, sshfs), autorise les
+  user namespaces non privilégiés (AppArmor Ubuntu), démarre une session
+  systemd --user avec délégation des contrôleurs cgroup memory, cpu et pids.
+runs:
+  using: composite
+  steps:
+    - name: Paquets
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq --no-install-recommends \
+          libseccomp-dev openssh-client openssh-server openssh-sftp-server sshfs fuse3
+    - name: User namespaces, délégation cgroup et session systemd --user
+      shell: bash
+      run: |
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+        sudo mkdir -p /etc/systemd/system/user@.service.d
+        printf '[Service]\nDelegate=cpu cpuset io memory pids\n' \
+          | sudo tee /etc/systemd/system/user@.service.d/delegate.conf > /dev/null
+        sudo systemctl daemon-reload
+        uid=$(id -u)
+        sudo loginctl enable-linger "$USER"
+        sudo systemctl restart "user@${uid}.service"
+        for _ in $(seq 50); do [ -S "/run/user/${uid}/bus" ] && break; sleep 0.2; done
+        {
+          echo "XDG_RUNTIME_DIR=/run/user/${uid}"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/${uid}/bus"
+        } >> "$GITHUB_ENV"
+    - name: Diagnostic
+      shell: bash
+      run: |
+        uname -r
+        cat /sys/kernel/security/lsm; echo
+        XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user is-system-running || true
+        cat "/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.subtree_control" || true

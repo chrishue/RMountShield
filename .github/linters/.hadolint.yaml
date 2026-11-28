@@ -1,0 +1,3 @@
+# Configuration hadolint (super-linter)
+ignored:
+  - DL3008 # versions apt non figées : les images de base sont figées par digest

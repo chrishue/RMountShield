@@ -1,0 +1,24 @@
+name: Anomalie
+description: Signaler un comportement incorrect (pas une vulnérabilité, voir SECURITY.md)
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Ce qui se passe, et ce qui était attendu.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Sortie de RMountShield --check
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+    validations:
+      required: true

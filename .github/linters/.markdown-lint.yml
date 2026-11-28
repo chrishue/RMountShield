@@ -1,0 +1,7 @@
+# Configuration markdownlint (super-linter)
+default: true
+MD013: false          # longueur de ligne : paragraphes longs autorisés
+MD024:
+  siblings_only: true # titres identiques permis dans des sections différentes
+MD033: false          # HTML en ligne (badges)
+MD041: false          # première ligne : badges avant le titre possibles
