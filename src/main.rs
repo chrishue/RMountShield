@@ -14,7 +14,7 @@
 //! Organisation du code (un module par étape) :
 //!
 //! ```text
-//!   main.rs            arguments et aiguillage
+//!   main.rs            arguments et aiguillage (montage, --serve, --check)
 //!   config.rs          constantes partagées (chemins, limites, options SSH, Mode)
 //!   sys.rs             assistants autour des appels système et du texte non fiable
 //!   launcher/          phase 1, hors sandbox : validation, rootfs, ssh + systemd-run
@@ -53,13 +53,15 @@ use sys::R;
 
 const USAGE: &str = "usage :
   RMountShield PARTAGE USER@HÔTE:/CHEMIN [ro|rw]   monter PARTAGE sur le serveur distant
-  RMountShield --check [USER@HÔTE:/CHEMIN]         contrôler l'installation locale (et distante)";
+  RMountShield --check [USER@HÔTE:/CHEMIN]         contrôler l'installation locale (et distante)
+  RMountShield --serve PARTAGE [ro|rw]             serveur SFTP confiné sur stdin/stdout (sftp -D)";
 
 /// Les commandes acceptées. `--isolated` et `--check-scope` sont internes :
 /// RMountShield se relance lui-même avec ces options sous systemd-run.
 enum Cli<'a> {
     Mount { share: &'a OsStr, destination: &'a OsStr, mode: Option<&'a OsStr> },
     Check { destination: Option<&'a OsStr> },
+    Serve { share: &'a OsStr, mode: Option<&'a OsStr> },
     CheckScope,
     Isolated { root: &'a Path, share: &'a Path, mode: Mode, stage: &'a Path },
 }
@@ -77,6 +79,8 @@ impl<'a> Cli<'a> {
             [_, flag] if flag == "--check-scope" => Cli::CheckScope,
             [_, flag] if flag == "--check" => Cli::Check { destination: None },
             [_, flag, destination] if flag == "--check" => Cli::Check { destination: Some(destination) },
+            [_, flag, share] if flag == "--serve" => Cli::Serve { share, mode: None },
+            [_, flag, share, mode] if flag == "--serve" => Cli::Serve { share, mode: Some(mode) },
             [_, share, destination] if !is_option(share) => Cli::Mount { share, destination, mode: None },
             [_, share, destination, mode] if !is_option(share) => Cli::Mount { share, destination, mode: Some(mode) },
             _ => return Err(USAGE.into()),
@@ -88,6 +92,7 @@ impl<'a> Cli<'a> {
         match self {
             Cli::Mount { share, destination, mode } => launcher::run(share, destination, mode),
             Cli::Check { destination } => check::run(destination),
+            Cli::Serve { share, mode } => launcher::serve(share, mode),
             Cli::CheckScope => sandbox::verify_cgroup().map(|()| 0),
             Cli::Isolated { root, share, mode, stage } => sandbox::run(root, share, mode, stage),
         }
