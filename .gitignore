@@ -1,0 +1,10 @@
+# Artefacts de compilation et binaires (publiés via les releases GitHub et GHCR)
+/target/
+/dist/
+# Ancienne racine générée ; reconstruite à chaque lancement dans /tmp
+/rootfs/
+# Outils de release (semantic-release, commitlint)
+/node_modules/
+# Couverture et rapports locaux
+/lcov.info
+*.profraw
